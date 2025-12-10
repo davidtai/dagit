@@ -1,0 +1,14 @@
+{
+  "files": [],
+  "references": [
+    {
+      "path": "./apps/dagit-visualizer"
+    },
+    {
+      "path": "./services/dagit-server"
+    },
+    {
+      "path": "./services/gitlog-injest"
+    }
+  ]
+}

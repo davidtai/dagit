@@ -1,0 +1,12 @@
+{
+  "name": "dagit-visualizer",
+  "version": "1.0.0",
+  "main": "index.ts",
+  "license": "MIT",
+  "scripts": {
+    "start": "ts-node index.ts"
+  },
+  "dependencies": {
+    "typescript": "^5.0.0"
+  }
+}
