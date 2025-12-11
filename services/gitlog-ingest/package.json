@@ -1,0 +1,45 @@
+{
+  "name": "gitlog-ingest",
+  "version": "1.0.0",
+  "main": "dist/index.js",
+  "type": "module",
+  "bin": {
+    "gitlog-ingest": "./dist/cli.js"
+  },
+  "license": "MIT",
+  "scripts": {
+    "build": "tsc -b",
+    "start": "node dist/cli.js",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "test:local": "npm start -- --name dagit-test ../../"
+  },
+  "dependencies": {
+    "@chainsafe/libp2p-gossipsub": "^14.0.0",
+    "@chainsafe/libp2p-noise": "^16.1.2",
+    "@chainsafe/libp2p-yamux": "^7.0.1",
+    "@helia/unixfs": "^5.0.0",
+    "@libp2p/circuit-relay-v2": "^3.1.0",
+    "@libp2p/identify": "^3.0.29",
+    "@libp2p/mdns": "^11.0.10",
+    "@libp2p/tcp": "^10.0.10",
+    "@libp2p/webrtc": "^5.0.10",
+    "@libp2p/websockets": "^9.1.2",
+    "@multiformats/multiaddr": "^12.4.4",
+    "@orbitdb/core": "^3.0.2",
+    "blockstore-fs": "^2.0.2",
+    "commander": "^13.0.0",
+    "datastore-fs": "^10.0.2",
+    "dotenv": "^17.2.3",
+    "helia": "^5.3.0",
+    "kubo-rpc-client": "^6.0.2",
+    "libp2p": "^2.8.5",
+    "rambda": "^9.4.0",
+    "simple-git": "^3.27.0"
+  },
+  "devDependencies": {
+    "@types/node": "^22.19.2",
+    "typescript": "^5.7.0",
+    "vitest": "^2.1.8"
+  }
+}
