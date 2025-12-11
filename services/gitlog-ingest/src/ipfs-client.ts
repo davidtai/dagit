@@ -4,19 +4,62 @@ import { create as createKubo, type KuboRPCClient } from 'kubo-rpc-client';
 import { multiaddr as parseMultiaddr, type Multiaddr } from '@multiformats/multiaddr';
 import { CID } from 'multiformats/cid';
 
-export interface IPFSClient {
-  add(content: Uint8Array): Promise<string>;
-  cat(cid: string): AsyncIterable<Uint8Array>;
-  stop(): Promise<void>;
-  id(): Promise<string>;
-  getMultiaddrs(): Promise<string[]>;
-  dial(peer: IPFSClient | string | Multiaddr[]): Promise<void>;
+
+
+export enum IPFSClientType {
+  Helia = 'helia',
+  Kubo = 'kubo'
 }
 
-export class HeliaClient implements IPFSClient {
+export abstract class IPFSClient {
+  abstract add(content: Uint8Array): Promise<string>;
+  abstract cat(cid: string): AsyncIterable<Uint8Array>;
+  abstract stop(): Promise<void>;
+  abstract id(): Promise<string>;
+  abstract getMultiaddrs(): Promise<string[]>;
+  abstract pin(cid: string): Promise<void>;
+
+  // Abstract method that specific implementations must define to handle the actual connection
+  protected abstract connect(addrs: Multiaddr[]): Promise<void>;
+
+  async dial(peer: IPFSClient | string | Multiaddr[]): Promise<void> {
+    let addrs: Multiaddr[] = [];
+
+    if (typeof peer === 'string') {
+      addrs = [parseMultiaddr(peer)];
+    } else if (Array.isArray(peer)) {
+      addrs = peer; // Assuming array of Multiaddr
+    } else if (peer instanceof IPFSClient) {
+      // Since it's an instance of this abstract class or subclass
+      const addrStrings = await peer.getMultiaddrs();
+      if (addrStrings.length === 0) {
+        throw new Error('Peer has no addresses to dial');
+      }
+      addrs = addrStrings.map(a => parseMultiaddr(a));
+    } else if (typeof peer === 'object' && 'getMultiaddrs' in peer) {
+      // Fallback for duck typing if needed, though 'peer instanceof IPFSClient' covers our subclasses
+      const p = peer as IPFSClient;
+      const addrStrings = await p.getMultiaddrs();
+      if (addrStrings.length === 0) {
+        throw new Error('Peer has no addresses to dial');
+      }
+      addrs = addrStrings.map(a => parseMultiaddr(a));
+    }
+
+    if (addrs.length === 0) {
+      // Should have hit one of the cases above or error if empty array passed potentially?
+      // If empty specific array passed, we might just pass it down to connect or return.
+    }
+
+    await this.connect(addrs);
+  }
+}
+
+export class HeliaClient extends IPFSClient {
   private fs: UnixFS;
 
   constructor(public helia: Helia) {
+    super();
     this.fs = unixfs(helia);
   }
 
@@ -46,29 +89,22 @@ export class HeliaClient implements IPFSClient {
     return this.helia.libp2p.getMultiaddrs().map(ma => ma.toString());
   }
 
-  async dial(peer: IPFSClient | string | Multiaddr[]): Promise<void> {
-    let addrs: Multiaddr[] = [];
+  async pin(cid: string): Promise<void> {
+    // Helia pins implicitly by adding, but explicit pinning isn't standard in basic usage without extra config.
+    // We treat this as a no-op or just log for now.
+    console.log(`HeliaClient: Requested pin for ${cid} (no-op/implicit)`);
+  }
 
-    if (typeof peer === 'string') {
-      addrs = [parseMultiaddr(peer)];
-    } else if (Array.isArray(peer)) {
-      addrs = peer; // Assuming array of Multiaddr
-    } else if (typeof peer === 'object' && 'getMultiaddrs' in peer) {
-      const addrStrings = await peer.getMultiaddrs();
-      if (addrStrings.length === 0) {
-        throw new Error('Peer has no addresses to dial');
-      }
-      addrs = addrStrings.map(a => parseMultiaddr(a));
-    }
-
+  protected async connect(addrs: Multiaddr[]): Promise<void> {
     await this.helia.libp2p.dial(addrs);
   }
 }
 
-export class KuboClient implements IPFSClient {
+export class KuboClient extends IPFSClient {
   private kubo: KuboRPCClient;
 
   constructor(url: string = 'http://127.0.0.1:5001') {
+    super();
     this.kubo = createKubo({ url });
   }
 
@@ -99,17 +135,12 @@ export class KuboClient implements IPFSClient {
     return id.addresses.map(ma => ma.toString());
   }
 
-  async dial(peer: IPFSClient | string | Multiaddr[]): Promise<void> {
-    let addrs: Multiaddr[] = [];
-    if (typeof peer === 'string') {
-      addrs = [parseMultiaddr(peer)];
-    } else if (Array.isArray(peer)) {
-      addrs = peer;
-    } else if (typeof peer === 'object' && 'getMultiaddrs' in peer) {
-      const addrStrings = await peer.getMultiaddrs();
-      addrs = addrStrings.map(a => parseMultiaddr(a));
-    }
+  async pin(cid: string): Promise<void> {
+    const parsedCid = CID.parse(cid);
+    await this.kubo.pin.add(parsedCid);
+  }
 
+  protected async connect(addrs: Multiaddr[]): Promise<void> {
     // connect takes one multiaddr usually, or we iterate
     for (const ma of addrs) {
       try {
@@ -125,3 +156,4 @@ export class KuboClient implements IPFSClient {
     }
   }
 }
+

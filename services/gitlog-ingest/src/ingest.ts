@@ -1,5 +1,14 @@
 import { fetchGitHistory } from './git.js';
 import { createOrbitDBContext } from './orbit-context.js';
+import { getRepo, registerRepo } from './repo-registry.js';
+import * as path from 'path';
+import { fileURLToPath } from 'url';
+
+const __filename = fileURLToPath(import.meta.url);
+const __dirname = path.dirname(__filename);
+
+// Registry path relative to the project root
+const REGISTRY_PATH = path.resolve(__dirname, '../../../.dagit/repos.json');
 
 interface CommitDoc {
   hash: string;
@@ -24,14 +33,33 @@ export async function ingest(source: string, dbNameOverride?: string) {
   }
 
   // Initialize Helia & OrbitDB
-  const { ipfs, orbitdb, stop } = await createOrbitDBContext();
+  const { ipfs, orbitdb, stop, remotePinner } = await createOrbitDBContext();
 
-  console.log(`Opening database: ${repoName}...`);
-  const db = await orbitdb.open(repoName, { type: 'events' }); // Using 'events' (log) database
+  // Check registry for existing entry
+  const existingEntry = await getRepo(REGISTRY_PATH, repoName);
+  let db;
+  if (existingEntry) {
+    console.log(`Found existing entry for ${repoName} in registry. Reopening by address: ${existingEntry.address}`);
+    db = await orbitdb.open(existingEntry.address);
+  } else {
+    console.log(`Opening database by name: ${repoName}...`);
+    db = await orbitdb.open(repoName, { type: 'events' }); // Using 'events' (log) database
+    // Register the new database
+    await registerRepo(REGISTRY_PATH, repoName, source, db.address.toString());
+    console.log(`Registered new database: ${repoName} -> ${db.address}`);
+  }
 
   console.log(`Ingesting commits into OrbitDB address: ${db.address}`);
 
-  for (const commit of log.all) {
+  // Fetch all existing entries to check for duplicates
+  const allEvents = await db.all();
+  const existingHashes = new Set(allEvents.map((e: any) => e.value.hash));
+  console.log(`Found ${existingHashes.size} existing commits in database.`);
+
+  const newCommits = log.all.filter(commit => !existingHashes.has(commit.hash));
+  console.log(`Found ${newCommits.length} new commits to ingest.`);
+
+  for (const commit of newCommits) {
     const doc: CommitDoc = {
       hash: commit.hash,
       parent: commit.parent || null, // simple-git might return empty string or array
@@ -44,6 +72,19 @@ export async function ingest(source: string, dbNameOverride?: string) {
 
   console.log('Ingestion complete!');
   console.log(`Database Address: ${db.address}`);
+
+  if (remotePinner) {
+    try {
+      console.log('Pinning database heads on remote pinner...');
+      const heads = await db.log.heads();
+      for (const head of heads) {
+        await remotePinner.pin(head.hash);
+      }
+      console.log('Successfully pinned heads on remote pinner.');
+    } catch (err) {
+      console.error('Failed to pin database heads on remote pinner:', err);
+    }
+  }
 
   await db.close();
   await stop();

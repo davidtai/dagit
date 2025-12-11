@@ -21,6 +21,8 @@ export async function createHeliaNode(config: HeliaNodeConfig): Promise<Helia> {
   const blockstore = new FsBlockstore(config.blockstorePath || './orbitdb-data/blocks');
   const datastore = new FsDatastore(config.datastorePath || './orbitdb-data/data');
 
+  console.log("Creating Helia", config)
+
   const libp2p: Libp2p = await createLibp2p({
     addresses: {
       listen: ['/ip4/0.0.0.0/tcp/0', '/ip4/0.0.0.0/tcp/0/ws']
