@@ -1,3 +1,7 @@
+/**
+ * @license MIT
+ * Copyright (c) 2024 Tea Association
+ */
 import { type Helia } from 'helia';
 import { createOrbitDB, OrbitDB } from '@orbitdb/core';
 import * as path from 'path';

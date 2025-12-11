@@ -1,3 +1,7 @@
+/**
+ * @license MIT
+ * Copyright (c) 2024 Tea Association
+ */
 import { fetchGitHistory } from './git.js';
 import { createOrbitDBContext } from './orbit-context.js';
 import { getRepo, registerRepo } from './repo-registry.js';

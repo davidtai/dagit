@@ -1,4 +1,8 @@
 #!/usr/bin/env node
+/**
+ * @license MIT
+ * Copyright (c) 2024 Tea Association
+ */
 import { config } from './config.js';
 import { Command } from 'commander';
 import { ingest } from './ingest.js';

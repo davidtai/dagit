@@ -1,3 +1,7 @@
+/**
+ * @license MIT
+ * Copyright (c) 2024 Tea Association
+ */
 import 'dotenv/config';
 
 export const config = {

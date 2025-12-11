@@ -1,3 +1,7 @@
+/**
+ * @license MIT
+ * Copyright (c) 2024 Tea Association
+ */
 import { createHelia, type Helia } from 'helia';
 import { FsBlockstore } from 'blockstore-fs';
 import { FsDatastore } from 'datastore-fs';

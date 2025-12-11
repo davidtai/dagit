@@ -1,3 +1,7 @@
+/**
+ * @license MIT
+ * Copyright (c) 2024 Tea Association
+ */
 import * as fs from 'fs';
 import * as path from 'path';
 

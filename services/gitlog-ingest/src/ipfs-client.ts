@@ -1,3 +1,7 @@
+/**
+ * @license MIT
+ * Copyright (c) 2024 Tea Association
+ */
 import { type Helia } from 'helia';
 import { unixfs, type UnixFS } from '@helia/unixfs';
 import { create as createKubo, type KuboRPCClient } from 'kubo-rpc-client';
