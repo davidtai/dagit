@@ -8,7 +8,7 @@
       "path": "./services/dagit-server"
     },
     {
-      "path": "./services/gitlog-injest"
+      "path": "./services/gitlog-ingest"
     }
   ]
 }
