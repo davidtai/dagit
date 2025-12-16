@@ -3,7 +3,7 @@
 import { expect } from 'chai';
 import sinon from 'sinon';
 import { createOrbitDBContext } from './orbit-context.js'; // Note .js extension for ESM
-import { Helia } from '@helia/interface';
+import { type Helia } from 'helia';
 import { OrbitDB } from '@orbitdb/core';
 
 describe('createOrbitDBContext', () => {

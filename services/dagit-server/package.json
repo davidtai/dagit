@@ -16,9 +16,9 @@
   },
   "dependencies": {
     "commander": "^13.0.0",
-    "dagit-config": "*",
+    "dagit-config": "workspace:*",
     "dotenv": "^17.2.3",
-    "gitlog-ingest": "*"
+    "gitlog-ingest": "workspace:*"
   },
   "devDependencies": {
     "@types/node": "^22.19.2",

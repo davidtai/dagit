@@ -15,7 +15,7 @@ import { yamux } from '@chainsafe/libp2p-yamux';
 import { gossipsub } from '@chainsafe/libp2p-gossipsub';
 import { mdns } from '@libp2p/mdns';
 import { circuitRelayTransport } from '@libp2p/circuit-relay-v2';
-import { bitswap } from '@helia/block-brokers';
+//import { bitswap } from '@helia/block-brokers';
 
 export interface HeliaNodeConfig {
   blockstorePath?: string;
@@ -83,7 +83,7 @@ export async function createHeliaNode(nodeConfig: HeliaNodeConfig): Promise<Heli
   });
 
   const helia = await createHelia({
-    blockBrokers: [bitswap()],
+    //    blockBrokers: [bitswap() as any],
     blockstore,
     datastore,
     libp2p: libp2p as any,

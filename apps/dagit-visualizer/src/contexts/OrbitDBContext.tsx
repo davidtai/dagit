@@ -35,7 +35,7 @@ export function OrbitDBProvider({ children }: { children: ReactNode }) {
         console.log("Starting OrbitDB...");
 
         // Pass helia and optional config. 
-        const serverMultiaddr = import.meta.env.IPFS_MULTIADDR || "/ip4/127.0.0.1/tcp/4002/ws/p2p/12D3KooWGeMemN1K6U3vKvi7JzfsZriscYva8mpvp5TmK6b4trDJ";
+        const serverMultiaddr = import.meta.env.DAGIT_MULTIADDR || "/ip4/127.0.0.1/tcp/4338/ws/p2p/12D3KooWE19VoHGuoSSeWfnwCYuxynHjrGQQxrBoPmUw7d3eCpBm";
 
         const ctx = await createOrbitDBContext(helia as any, {
           peersToDial: serverMultiaddr ? [serverMultiaddr] : []

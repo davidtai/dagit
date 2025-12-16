@@ -27,14 +27,14 @@ dagit/
 ### Prerequisites
 
 - Node.js 18+
-- Yarn
+- PNPM
 - (Optional) Kubo IPFS node for remote pinning
 
 ### Installation
 
 ```bash
-yarn install
-yarn build
+pnpm install
+pnpm build
 ```
 
 ## Usage
@@ -45,7 +45,7 @@ The daemon provides an API and manages the IPFS/OrbitDB connection.
 
 ```bash
 # Start the daemon
-yarn daemon
+pnpm daemon
 ```
 
 The daemon runs on port `8337` (HTTP) and uses ports `4337` (TCP) / `4338` (WS) for Libp2p/IPFS.
@@ -56,10 +56,10 @@ You can ingest repositories using the CLI while the daemon is running.
 
 ```bash
 # Ingest local repo
-npx dagit ingest /path/to/repo
+pnpm dagit ingest /path/to/repo
 
 # Ingest with a custom name
-npx dagit ingest /path/to/repo --name my-project
+pnpm dagit ingest /path/to/repo --name my-project
 ```
 
 ### 3. Running the Visualization Webapp
@@ -67,7 +67,7 @@ npx dagit ingest /path/to/repo --name my-project
 Launch the web interface to explore your ingested repositories.
 
 ```bash
-yarn dagit:web
+pnpm dagit:web
 ```
 
 Open your browser to the URL provided by Vite (usually `http://localhost:5173`).
@@ -78,12 +78,12 @@ The `dagit` CLI allows you to interact with the running daemon.
 
 | Command | Description |
 |---------|-------------|
-| `npx dagit daemon` | Start the daemon server |
-| `npx dagit ingest <source>` | Ingest a repository via the daemon |
-| `npx dagit address` | Show the daemon's PeerID and listening addresses |
-| `npx dagit peers` | List connected IPFS peers |
-| `npx dagit db` | List all available databases |
-| `npx dagit db <name>` | detailed entries for a specific database |
+| `pnpm dagit daemon` | Start the daemon server |
+| `pnpm dagit ingest <source>` | Ingest a repository via the daemon |
+| `pnpm dagit address` | Show the daemon's PeerID and listening addresses |
+| `pnpm dagit peers` | List connected IPFS peers |
+| `pnpm dagit db` | List all available databases |
+| `pnpm dagit db <name>` | detailed entries for a specific database |
 
 ### CLI Options
 
@@ -105,7 +105,9 @@ cp .env.example .env
 
 The application loads configuration from this root `.env` file. See `.env.example` for a documented list of all available variables.
 
-## detailed Documentation
+**Important Variables:**
+
+- `DAGIT_MULTIADDR`: The multiaddress of the Dagit server. This is required for the `dagit-visualizer` (frontend) to connect to the daemon. You can find your daemon's address by running `pnpm dagit address`.
 
 - [services/dagit-server](services/dagit-server/README.md)
 - [services/gitlog-ingest](services/gitlog-ingest/README.md)

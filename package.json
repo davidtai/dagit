@@ -15,19 +15,20 @@
     "services/*"
   ],
   "scripts": {
-    "build": "yarn workspace dagit-config build && yarn workspace gitlog-ingest build && yarn workspace dagit-server build",
-    "build:config": "yarn workspace dagit-config build",
-    "build:ingest": "yarn workspace gitlog-ingest build",
-    "build:server": "yarn workspace dagit-server build",
-    "test": "yarn workspace gitlog-ingest test",
-    "dagit": "yarn workspace dagit-server start",
-    "ingest": "yarn workspace gitlog-ingest start",
-    "daemon": "yarn workspace dagit-server daemon",
-    "dagit:web": "yarn workspace dagit-visualizer dev",
-    "ingest:local": "yarn workspace gitlog-ingest test:local"
+    "build": "turbo build",
+    "test": "turbo test",
+    "dagit": "dotenv -e .env -- pnpm --filter dagit-server start",
+    "dagit:web": "dotenv -e .env -- pnpm --filter dagit-visualizer dev",
+    "ingest": "dotenv -e .env -- pnpm --filter gitlog-ingest start",
+    "daemon": "dotenv -e .env -- pnpm --filter dagit-server daemon",
+    "ingest:local": "dotenv -e .env -- pnpm --filter gitlog-ingest test:local",
+    "clean": "turbo clean && rm -rf node_modules"
   },
+  "packageManager": "pnpm@9.15.0",
   "devDependencies": {
     "@types/node": "^24.10.2",
+    "dotenv-cli": "^11.0.0",
+    "turbo": "^2.3.3",
     "ts-node": "^10.9.2",
     "typescript": "^5.9.3"
   }
