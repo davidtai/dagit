@@ -7,6 +7,7 @@ import { createOrbitDBContext } from './orbit-context.js';
 import * as fs from 'fs';
 import { createHeliaNode } from './helia-node.js';
 import { HeliaClient } from './ipfs-client.js';
+import { generateKeyPair } from '@libp2p/crypto/keys';
 
 // Get the dagit root (two levels up from gitlog-ingest)
 import { fileURLToPath } from 'url';
@@ -39,9 +40,11 @@ describe('ingest (e2e)', () => {
 
   it('should ingest local git repo into OrbitDB and verify on second node', async () => {
     // 1. Setup Verifier Node
+    const key1 = await generateKeyPair('Ed25519');
     const verifierHelia = await createHeliaNode({
       blockstorePath: path.join(verifierDir, 'blocks'),
-      datastorePath: path.join(verifierDir, 'data')
+      datastorePath: path.join(verifierDir, 'data'),
+      privateKey: key1
     });
     verifierClient = new HeliaClient(verifierHelia);
 
@@ -53,11 +56,13 @@ describe('ingest (e2e)', () => {
     const repoName = `test-${baseRepoName}-${rootHash}-${Date.now()}`;
 
     // 2. Create OrbitDB context (Ingestor)
+    const key2 = await generateKeyPair('Ed25519');
     const helia = await createHeliaNode({
       blockstorePath: path.join(ingestorDir, 'blocks'),
       datastorePath: path.join(ingestorDir, 'data'),
       tcpPort: 0,
-      wsPort: 0
+      wsPort: 0,
+      privateKey: key2
     });
     const { ipfs, orbitdb, stop } = await createOrbitDBContext(ingestorDir, [], helia);
     const ingestorClient = new HeliaClient(ipfs);

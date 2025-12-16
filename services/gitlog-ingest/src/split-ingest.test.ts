@@ -10,6 +10,20 @@ vi.mock('./git.js', () => ({
   fetchGitHistory: vi.fn()
 }));
 
+vi.mock('dagit-config', async (importOriginal) => {
+  const actual: any = await importOriginal();
+  return {
+    ...actual,
+    config: {
+      ...actual.config,
+      gitlog: {
+        ...actual.config?.gitlog,
+        chunkSize: 1000
+      }
+    }
+  };
+});
+
 import { fetchGitHistory } from './git.js';
 
 describe('ingest splitting logic', () => {
