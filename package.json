@@ -6,10 +6,26 @@
   "author": "Tea Association",
   "license": "MIT",
   "private": true,
+  "bin": {
+    "dagit": "./services/dagit-server/src/cli.ts"
+  },
   "workspaces": [
+    "packages/*",
     "apps/*",
     "services/*"
   ],
+  "scripts": {
+    "build": "yarn workspace dagit-config build && yarn workspace gitlog-ingest build && yarn workspace dagit-server build",
+    "build:config": "yarn workspace dagit-config build",
+    "build:ingest": "yarn workspace gitlog-ingest build",
+    "build:server": "yarn workspace dagit-server build",
+    "test": "yarn workspace gitlog-ingest test",
+    "dagit": "yarn workspace dagit-server start",
+    "ingest": "yarn workspace gitlog-ingest start",
+    "daemon": "yarn workspace dagit-server daemon",
+    "dagit:web": "yarn workspace dagit-visualizer dev",
+    "ingest:local": "yarn workspace gitlog-ingest test:local"
+  },
   "devDependencies": {
     "@types/node": "^24.10.2",
     "ts-node": "^10.9.2",

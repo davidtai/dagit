@@ -7,6 +7,8 @@ import { createHeliaNode } from './helia-node.js';
 import { IPFSClient, HeliaClient, KuboClient } from './ipfs-client.js';
 import { config } from './config.js';
 
+import { generateKeyPair } from '@libp2p/crypto/keys';
+
 describe('Helia File Transfer', () => {
   // We will use IPFSClient interface for operations
   let client1: IPFSClient;
@@ -34,8 +36,23 @@ describe('Helia File Transfer', () => {
   it('should transfer a file from one node to another', async () => {
     // 1. Create two Helia nodes
     console.log('Creating Helia nodes...');
-    node1 = await createHeliaNode({ blockstorePath: path.join(testDir1, 'blocks'), datastorePath: path.join(testDir1, 'data') });
-    node2 = await createHeliaNode({ blockstorePath: path.join(testDir2, 'blocks'), datastorePath: path.join(testDir2, 'data') });
+    const key1 = await generateKeyPair('Ed25519');
+    const key2 = await generateKeyPair('Ed25519');
+
+    node1 = await createHeliaNode({
+      blockstorePath: path.join(testDir1, 'blocks'),
+      datastorePath: path.join(testDir1, 'data'),
+      tcpPort: 0,
+      wsPort: 0,
+      privateKey: key1
+    });
+    node2 = await createHeliaNode({
+      blockstorePath: path.join(testDir2, 'blocks'),
+      datastorePath: path.join(testDir2, 'data'),
+      tcpPort: 0,
+      wsPort: 0,
+      privateKey: key2
+    });
 
     client1 = new HeliaClient(node1);
     client2 = new HeliaClient(node2);

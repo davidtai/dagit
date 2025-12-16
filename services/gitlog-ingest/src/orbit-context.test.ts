@@ -1,8 +1,11 @@
 import { describe, it, expect, beforeAll, afterAll } from 'vitest';
 import 'dotenv/config';
 import * as fs from 'fs';
+import * as path from 'path';
 import { createOrbitDBContext, OrbitDBContext } from './orbit-context.js';
+import { createHeliaNode } from './helia-node.js';
 import { create } from 'kubo-rpc-client';
+import { generateKeyPair } from '@libp2p/crypto/keys';
 
 // Helper to get kubo client from multiaddr
 function getKuboClient(multiaddr: string) {
@@ -16,7 +19,13 @@ describe('createOrbitDBContext', () => {
   const testDir = './orbitdb-test-context-' + Date.now();
 
   beforeAll(async () => {
-    ctx = await createOrbitDBContext(testDir);
+    const helia = await createHeliaNode({
+      blockstorePath: path.join(testDir, 'blocks'),
+      datastorePath: path.join(testDir, 'data'),
+      tcpPort: 0,
+      wsPort: 0
+    });
+    ctx = await createOrbitDBContext(testDir, [], helia);
   });
 
   afterAll(async () => {
@@ -83,7 +92,14 @@ describe('OrbitDB cross-instance sync', () => {
     if (skipTests) return;
 
     // Create first OrbitDB instance
-    ctx1 = await createOrbitDBContext(testDir1);
+    // Create first OrbitDB instance
+    const helia1 = await createHeliaNode({
+      blockstorePath: path.join(testDir1, 'blocks'),
+      datastorePath: path.join(testDir1, 'data'),
+      tcpPort: 0,
+      wsPort: 0
+    });
+    ctx1 = await createOrbitDBContext(testDir1, [], helia1);
 
     // Create kubo client
     kubo = getKuboClient(targetMultiaddrStr!);
@@ -142,7 +158,13 @@ describe('OrbitDB cross-instance sync', () => {
 
     // Create second OrbitDB instance with different path
     console.log('Creating second OrbitDB instance...');
-    ctx2 = await createOrbitDBContext(testDir2);
+    const helia2 = await createHeliaNode({
+      blockstorePath: path.join(testDir2, 'blocks'),
+      datastorePath: path.join(testDir2, 'data'),
+      tcpPort: 0,
+      wsPort: 0
+    });
+    ctx2 = await createOrbitDBContext(testDir2, [], helia2);
 
     // Get ctx1's libp2p addresses and dial directly from ctx2
     const libp2p1 = ctx1.ipfs.libp2p;

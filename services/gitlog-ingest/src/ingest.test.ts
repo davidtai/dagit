@@ -53,7 +53,13 @@ describe('ingest (e2e)', () => {
     const repoName = `test-${baseRepoName}-${rootHash}-${Date.now()}`;
 
     // 2. Create OrbitDB context (Ingestor)
-    const { ipfs, orbitdb, stop } = await createOrbitDBContext(ingestorDir);
+    const helia = await createHeliaNode({
+      blockstorePath: path.join(ingestorDir, 'blocks'),
+      datastorePath: path.join(ingestorDir, 'data'),
+      tcpPort: 0,
+      wsPort: 0
+    });
+    const { ipfs, orbitdb, stop } = await createOrbitDBContext(ingestorDir, [], helia);
     const ingestorClient = new HeliaClient(ipfs);
 
     // 3. Connect Verifier to Ingestor

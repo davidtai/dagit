@@ -28,18 +28,19 @@ describe('Repo Registry', () => {
   });
 
   it('should save and load registry', async () => {
-    const data: RegistryData = { repositories: { 'test-repo': { source: '/path', address: '/orbitdb/123', ingestedAt: 'now' } } };
+    const data: RegistryData = { repositories: { 'test-repo': { source: '/path', databases: [{ name: 'test-repo', address: '/orbitdb/123' }], rootCommit: 'abcdef1', ingestedAt: 'now' } } };
     await saveRegistry(TEST_REGISTRY_PATH, data);
     const loaded = await loadRegistry(TEST_REGISTRY_PATH);
     expect(loaded).toEqual(data);
   });
 
   it('should register and retrieve repo', async () => {
-    await registerRepo(TEST_REGISTRY_PATH, 'my-repo', '/my/source', '/orbitdb/addr123');
+    await registerRepo(TEST_REGISTRY_PATH, 'my-repo', '/my/source', [{ name: 'my-repo', address: '/orbitdb/addr123' }], 'roothash123', undefined);
     const repo = await getRepo(TEST_REGISTRY_PATH, 'my-repo');
     expect(repo).toBeDefined();
     expect(repo!.source).toBe('/my/source');
-    expect(repo!.address).toBe('/orbitdb/addr123');
+    expect(repo!.databases).toEqual([{ name: 'my-repo', address: '/orbitdb/addr123' }]);
+    expect(repo!.rootCommit).toBe('roothash123');
   });
 
   it('should return undefined for non-existent repo', async () => {

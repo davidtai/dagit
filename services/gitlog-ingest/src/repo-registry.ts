@@ -5,10 +5,17 @@
 import * as fs from 'fs';
 import * as path from 'path';
 
+export interface DatabaseChunk {
+  name: string;
+  address: string;
+}
+
 export interface RepoEntry {
   source: string;
-  address: string;
+  databases: DatabaseChunk[];
+  rootCommit: string;
   ingestedAt: string;
+  chunkSize?: number;
 }
 
 export interface RegistryData {
@@ -39,15 +46,19 @@ export async function saveRegistry(registryPath: string, data: RegistryData): Pr
 
 export async function registerRepo(
   registryPath: string,
-  dbName: string,
+  repoName: string,
   source: string,
-  address: string
+  databases: DatabaseChunk[],
+  rootCommit: string,
+  chunkSize?: number
 ): Promise<void> {
   const registry = await loadRegistry(registryPath);
-  registry.repositories[dbName] = {
+  registry.repositories[repoName] = {
     source,
-    address,
-    ingestedAt: new Date().toISOString()
+    databases,
+    rootCommit,
+    ingestedAt: new Date().toISOString(),
+    chunkSize
   };
   await saveRegistry(registryPath, registry);
 }

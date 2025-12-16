@@ -1,12 +1,29 @@
 {
   "name": "dagit-server",
   "version": "1.0.0",
-  "main": "index.ts",
+  "main": "dist/index.js",
+  "type": "module",
+  "bin": {
+    "dagit": "./src/cli.ts"
+  },
   "license": "MIT",
   "scripts": {
-    "start": "ts-node index.ts"
+    "build": "tsc -b",
+    "clean": "rm -rf dist",
+    "start": "npx tsx src/cli.ts",
+    "daemon": "npx tsx src/serve.ts",
+    "test": "vitest run"
   },
   "dependencies": {
-    "typescript": "^5.0.0"
+    "commander": "^13.0.0",
+    "dagit-config": "*",
+    "dotenv": "^17.2.3",
+    "gitlog-ingest": "*"
+  },
+  "devDependencies": {
+    "@types/node": "^22.19.2",
+    "typescript": "^5.7.0",
+    "tsx": "^4.19.1",
+    "vitest": "^2.1.8"
   }
 }
